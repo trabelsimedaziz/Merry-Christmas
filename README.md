@@ -23,7 +23,7 @@ Tinsel climbs around it, ornaments pop on, and eight presents drop on eight note
 
 ## Run it
 
-You need Python 3 and [FFmpeg](https://ffmpeg.org/download.html).
+You need Python 3. The first line below installs everything else, FFmpeg included.
 
 ```bash
 pip install -r requirements.txt

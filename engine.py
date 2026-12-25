@@ -1,9 +1,9 @@
 """The renderer: turns the point cloud of christmas_tree.py into letters, frames and an mp4.
 
 Every frame is a pure function of time, so frames render in parallel.
-Needs: numpy, pillow, and ffmpeg on the PATH.
+Needs: numpy, pillow and ffmpeg (imageio-ffmpeg brings its own copy).
 """
-import argparse, io, keyword, os, re, subprocess, sys, tokenize
+import argparse, io, keyword, os, shutil, subprocess, sys, tokenize
 import multiprocessing as mp
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -531,6 +531,17 @@ def setup():
 def shot(i):
     return frame(stage, i / FPS).tobytes()
 
+def find_ffmpeg():
+    """The one on this computer, or else the copy that pip installed."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except (ImportError, RuntimeError):
+        sys.exit("FFmpeg not found. Run: pip install -r requirements.txt")
+
 def film(out):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, out))
@@ -542,12 +553,13 @@ def film(out):
         for t in o.still:
             Image.fromarray(frame(stage, t)).save(f"still_{t:05.2f}.png")
         return
+    ffmpeg = find_ffmpeg()
     import carol, christmas_tree as z
     dur = length(z)
     wav = carol.write(os.path.join(HERE, "carol.wav"), z, dur)
     total = round(dur * FPS)
     ff = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        [ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
          "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", "-shortest", o.out], stdin=subprocess.PIPE)
     with mp.Pool(o.jobs, setup) as pool:
