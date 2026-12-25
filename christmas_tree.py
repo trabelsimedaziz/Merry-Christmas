@@ -1,8 +1,7 @@
-"""A Christmas tree made of letters. This file is also what you see on screen."""
+"""A Christmas tree made of letters, growing live in your terminal."""
 import numpy as np
-from engine import Letters, film, polar, sphere, turned, unit, TAU
+from engine import Letters, play, polar, sphere, turned, unit, TAU
 
-HANDLE = ""            # your @name, shown under the tree (empty = hidden)
 WORDS = "AZIZ WISHES YOU", "A MERRY CHRISTMAS"
 OUTRO = "$ python christmas_tree.py", "# every light you will see is a letter"
 BAR = 1.125            # seconds in one bar of the carol
@@ -210,4 +209,4 @@ def build(seed=24):
 
 
 if __name__ == "__main__":
-    film("christmas_tree.mp4")
+    play()
